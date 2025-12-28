@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPAS Kelas 6 - Kuis Tata Surya</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-blue: #020b3a;
+            --secondary-blue: #102d6e;
+            --accent-gold: #ffcc00;
+            --accent-orange: #ff6600;
+            --text-color: #ffffff;
+            --correct-color: #2ecc71;
+            --wrong-color: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- STARS BACKGROUND --- */
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            z-index: -2; opacity: 0.8;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: rgba(2, 11, 58, 0.95);
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--accent-gold); box-shadow: 0 0 15px rgba(255, 204, 0, 0.3);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo { font-size: 1.2rem; font-weight: bold; color: var(--accent-gold); letter-spacing: 1px; display:flex; align-items:center; gap:10px; }
+        
+        nav ul { display: flex; list-style: none; gap: 10px; flex-wrap: wrap;}
+        
+        nav button {
+            background: transparent; border: 1px solid var(--accent-gold);
+            color: var(--accent-gold); padding: 6px 12px; border-radius: 15px;
+            cursor: pointer; font-weight: bold; transition: all 0.3s; font-size: 0.9rem;
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--accent-gold); color: var(--primary-blue);
+        }
+
+        /* --- MAIN CONTAINER --- */
+        main { flex: 1; padding: 2rem 1rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        section { display: none; animation: fadeIn 0.5s ease-in-out; }
+        section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HOME --- */
+        .home-content { text-align: center; margin-top: 3rem; }
+        .hero-title { font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(to right, #fff, #ffcc00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: 1.1rem; margin-bottom: 2rem; color: #ccc; }
+        .cta-btn {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+            border: none; padding: 15px 30px; font-size: 1.2rem; color: var(--primary-blue);
+            font-weight: bold; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 102, 0, 0.5); transition: transform 0.2s; margin: 10px;
+        }
+        .cta-btn:hover { transform: scale(1.05); }
+
+        /* --- MATERI SECTION --- */
+        .materi-container {
+            background: rgba(16, 45, 110, 0.7); border-radius: 10px; padding: 2rem; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .materi-container h1 { color: var(--accent-gold); text-align: center; margin-bottom: 2rem; }
+        
+        details {
+            background: rgba(0,0,0,0.3); margin-bottom: 1rem; border-radius: 8px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        summary {
+            padding: 1rem; cursor: pointer; font-weight: bold; background: rgba(255,255,255,0.05);
+            list-style: none; display: flex; justify-content: space-between; align-items: center;
+        }
+        summary:hover { background: rgba(255,255,255,0.1); color: var(--accent-gold); }
+        summary::after { content: '+'; font-size: 1.5rem; }
+        details[open] summary::after { content: '-'; }
+        
+        .materi-content { padding: 1rem; line-height: 1.6; font-size: 0.95rem; }
+        .materi-content ul { margin-left: 20px; margin-bottom: 10px; }
+        .materi-content strong { color: var(--accent-gold); }
+
+        /* --- GAME UI --- */
+        .game-container { display: flex; gap: 2rem; height: 80vh; }
+
+        .play-area { flex: 3; display: flex; flex-direction: column; justify-content: center; }
+
+        .lifelines { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; }
+        .lifeline-btn {
+            width: 60px; height: 40px; border-radius: 20px; border: 1px solid var(--text-color);
+            background: radial-gradient(circle, #fff 30%, #333 100%); color: white;
+            font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.8rem;
+        }
+        .lifeline-btn:disabled { filter: grayscale(100%); opacity: 0.5; text-decoration: line-through; cursor: not-allowed; }
+
+        .question-box {
+            background: linear-gradient(to bottom, #102d6e, #020b3a);
+            border: 2px solid var(--text-color); border-radius: 15px; padding: 2rem;
+            text-align: center; margin-bottom: 2rem; position: relative;
+            min-height: 150px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: bold;
+        }
+
+        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+        .answer-btn {
+            background: linear-gradient(90deg, #000 0%, #1a1a1a 20%, #000 100%);
+            border: 1px solid var(--text-color); color: var(--text-color);
+            padding: 1rem; font-size: 1.1rem; border-radius: 30px; cursor: pointer;
+            text-align: left; padding-left: 2rem; position: relative; transition: all 0.2s;
+        }
+
+        .answer-btn:hover:not(:disabled) { background: var(--accent-orange); color: #000; border-color: var(--accent-gold); }
+        .answer-btn.selected { background: var(--accent-orange); color: #000; }
+        .answer-btn.correct { background: var(--correct-color); color: white; border-color: white; animation: blink 0.5s 3; }
+        .answer-btn.wrong { background: var(--wrong-color); color: white; }
+        .answer-btn.hidden { visibility: hidden; }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* --- MONEY LADDER --- */
+        .money-ladder {
+            flex: 1; background: rgba(0, 0, 0, 0.5); border-radius: 10px;
+            padding: 1rem; display: flex; flex-direction: column-reverse;
+            overflow-y: auto; border: 1px solid var(--accent-gold);
+        }
+
+        .level {
+            display: flex; justify-content: space-between; padding: 5px 10px;
+            color: var(--accent-orange); font-weight: bold; border-radius: 5px; margin-bottom: 2px;
+        }
+        .level.active { background: var(--accent-orange); color: #000; }
+        .level.safe { color: white; }
+        .level span:first-child { margin-right: 10px; }
+
+        /* --- RESULT --- */
+        .result-card {
+            background: var(--secondary-blue); padding: 3rem; border-radius: 15px; text-align: center; border: 2px solid var(--accent-gold);
+            max-width: 600px; margin: 0 auto;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .game-container { flex-direction: column; height: auto; }
+            .answers-grid { grid-template-columns: 1fr; }
+            .money-ladder { display: none; }
+            .mobile-status { display: flex !important; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.6); border-radius: 10px; margin-bottom: 15px; border: 1px solid var(--accent-orange); color: white; font-size: 0.9rem; }
+            .hero-title { font-size: 1.8rem; }
+            nav ul { gap: 5px; }
+        }
+        .mobile-status { display: none; }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+
+    <header>
+        <div class="logo">🚀 IPAS Kls 6</div>
+        <nav>
+            <ul>
+                <li><button onclick="showSection('home')" id="btn-home">Beranda</button></li>
+                <li><button onclick="showSection('materi')" id="btn-materi">Materi Belajar</button></li>
+                <li><button onclick="startGame()" id="btn-game">Main Kuis</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HOME SECTION -->
+        <section id="home" class="active">
+            <div class="home-content">
+                <h1 class="hero-title">Siap Menjelajah Alam Semesta?</h1>
+                <p class="hero-subtitle">Uji pemahamanmu tentang Bumi, Matahari, Bulan, dan Tata Surya.<br>Aktifkan suara untuk pengalaman terbaik!</p>
+                <button class="cta-btn" onclick="showSection('materi')">Pelajari Dulu</button>
+                <button class="cta-btn" style="background:transparent; border:2px solid white; color:white;" onclick="startGame()">Langsung Main</button>
+            </div>
+        </section>
+
+        <!-- MATERI SECTION (SUMMARY FROM DOCUMENT) -->
+        <section id="materi">
+            <div class="materi-container">
+                <h1>Rangkuman IPAS Bab 5: Menjelajahi Bumi, Matahari, dan Bulan</h1>
+                
+                <details>
+                    <summary>1. Gerakan Bumi</summary>
+                    <div class="materi-content">
+                        <p><strong>Rotasi (Perputaran pada poros):</strong> Waktu 23 jam 56 menit (dibulatkan 24 jam). Dampak: Siang dan malam, perbedaan waktu, gerak semu harian.</p>
+                        <p><strong>Revolusi (Keliling Matahari):</strong> Waktu 365,25 hari. Orbit berbentuk elips. Dampak: Pergantian musim, tahun kabisat.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>2. Zona Waktu Indonesia</summary>
+                    <div class="materi-content">
+                        <ul>
+                            <li><strong>WIB:</strong> Indonesia Barat (GMT+7)</li>
+                            <li><strong>WITA:</strong> Indonesia Tengah (GMT+8) - 1 jam lebih cepat dari WIB</li>
+                            <li><strong>WIT:</strong> Indonesia Timur (GMT+9) - 2 jam lebih cepat dari WIB</li>
+                        </ul>
+                        <p>Perbedaan 15° bujur = 1 jam.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>3. Gerakan Bulan & Gravitasi</summary>
+                    <div class="materi-content">
+                        <p><strong>Revolusi Bulan:</strong> 27,3 hari mengelilingi Bumi. Dampak: Perubahan fase bulan (baru, sabit, purnama).</p>
+                        <p><strong>Gerhana:</strong> Terjadi ketika Matahari, Bumi, Bulan segaris.
+                            <br>- Gerhana Bulan: Bumi di antara Matahari & Bulan.
+                            <br>- Gerhana Matahari: Bulan di antara Matahari & Bumi.</p>
+                        <p><strong>Gravitasi:</strong> Gaya tarik-menarik antar benda bermassa. Matahari sebagai pusat gravitasi tata surya.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>4. Tata Surya</summary>
+                    <div class="materi-content">
+                        <p>Tata surya terdiri dari Matahari, planet, satelit (bulan), asteroid, komet, dan meteor.</p>
+                        <p><strong>Planet Dalam (Padat):</strong> Merkurius, Venus, Bumi, Mars.</p>
+                        <p><strong>Planet Luar (Gas):</strong> Jupiter, Saturnus, Uranus, Neptunus.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>5. Fakta Unik Planet</summary>
+                    <div class="materi-content">
+                        <p><strong>Terpanas:</strong> Venus (bukan Merkurius).</p>
+                        <p><strong>Terbesar:</strong> Jupiter.</p>
+                        <p><strong>Rotasi Tercepat:</strong> Jupiter.</p>
+                        <p><strong>Revolusi Tercepat:</strong> Merkurius.</p>
+                    </div>
+                </details>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="cta-btn" onclick="startGame()">Sudah Paham, Mulai Kuis!</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME SECTION -->
+        <section id="game">
+            <div class="mobile-status">
+                <span>Level: <strong id="mobile-level">1</strong>/15</span>
+                <span>Hadiah: <strong id="mobile-money">Rp 500.000</strong></span>
+            </div>
+            
+            <div class="game-container">
+                <div class="play-area">
+                    <div class="lifelines">
+                        <button class="lifeline-btn" id="btn-5050" onclick="useLifeline('5050')">50:50</button>
+                        <button class="lifeline-btn" id="btn-audience" onclick="useLifeline('audience')">👥</button>
+                        <button class="lifeline-btn" id="btn-phone" onclick="useLifeline('phone')">📞</button>
+                    </div>
+
+                    <div class="question-box" id="question-text">Pertanyaan akan muncul di sini...</div>
+
+                    <div class="answers-grid" id="answers-container"></div>
+                </div>
+
+                <div class="money-ladder" id="money-ladder">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULT SECTION -->
+        <section id="result">
+            <div class="result-card">
+                <h1 id="result-title" style="color:var(--accent-gold); margin-bottom:1rem;">PERMAINAN SELESAI</h1>
+                <p id="result-message" style="margin-bottom:1rem;">Skor Akhir Anda:</p>
+                <div id="final-score" style="font-size: 2.5rem; color: white; font-weight:bold; margin-bottom: 2rem;">Rp 0</div>
+                <button class="cta-btn" onclick="showSection('home')">Kembali ke Beranda</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /* --- AUDIO ENGINE (Web Audio API) --- */
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        const SFX = {
+            click: () => {
+                if(!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            },
+            suspense: () => {
+                if(!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 2.5);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2.5);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 2.5);
+            },
+            correct: () => {
+                if(!audioCtx) return;
+                const playNote = (freq, delay) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+                    gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + delay + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.8);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + 1);
+                };
+                playNote(523.25, 0); playNote(659.25, 0.1); playNote(783.99, 0.2); playNote(1046.50, 0.4);
+            },
+            wrong: () => {
+                if(!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            }
+        };
+
+        /* --- DATA SOAL (EKSTRAK DARI DOKUMEN) --- */
+        const questions = [
+            { q: "Satu kali rotasi Bumi membutuhkan waktu berapa?", a: ["24 Jam", "365 Hari", "1 Minggu", "12 Jam"], correct: 0 },
+            { q: "Apa dampak utama dari rotasi Bumi?", a: ["Terjadinya Tahun Kabisat", "Perbedaan Musim", "Terjadinya Siang dan Malam", "Pasang Surut Air Laut"], correct: 2 },
+            { q: "Berapa selisih waktu antara WIB dan WITA?", a: ["2 Jam", "30 Menit", "1 Jam", "3 Jam"], correct: 2 },
+            { q: "Jika di Jakarta jam 09.00 WIB, berapa jam di Makassar (WITA)?", a: ["08.00 WITA", "09.00 WITA", "10.00 WITA", "11.00 WITA"], correct: 2 },
+            { q: "Perbedaan 15° bujur menyebabkan perbedaan waktu berapa?", a: ["1 Menit", "1 Jam", "24 Jam", "12 Jam"], correct: 1 },
+            { q: "Gerakan Bumi mengelilingi Matahari disebut...", a: ["Rotasi", "Revolusi", "Evolusi", "Orbitasi"], correct: 1 },
+            { q: "Berapa waktu yang dibutuhkan Bumi untuk satu kali revolusi?", a: ["27,3 Hari", "365,25 Hari", "24 Jam", "30 Hari"], correct: 1 },
+            { q: "Orbit Bumi berbentuk apa?", a: ["Lingkaran Sempurna", "Elips (Lonjong)", "Persegi", "Segitiga"], correct: 1 },
+            { q: "Bulan berevolusi mengelilingi Bumi dalam waktu berapa?", a: ["365 Hari", "27,3 Hari", "30 Hari", "24 Jam"], correct: 1 },
+            { q: "Gerhana Bulan terjadi ketika posisi...", a: ["Bulan di antara Matahari dan Bumi", "Bumi di antara Matahari dan Bulan", "Matahari di antara Bumi dan Bulan", "Planet-planet sejajar"], correct: 1 },
+            { q: "Apa yang menyebabkan planet-planet tetap mengelilingi Matahari?", a: ["Gaya Gravitasi Matahari", "Angin Matahari", "Energi Surya", "Gaya Magnetis Bumi"], correct: 0 },
+            { q: "Planet yang memiliki suhu rata-rata paling tinggi adalah...", a: ["Merkurius", "Bumi", "Mars", "Venus"], correct: 3 },
+            { q: "Planet manakah yang memiliki rotasi paling cepat?", a: ["Bumi", "Mars", "Jupiter", "Saturnus"], correct: 2 },
+            { q: "Sabuk asteroid terletak di antara planet mana?", a: ["Bumi dan Venus", "Merkurius dan Venus", "Mars dan Jupiter", "Jupiter dan Saturnus"], correct: 2 },
+            { q: "Tahun Kabisat terjadi berapa tahun sekali?", a: ["2 Tahun", "3 Tahun", "4 Tahun", "5 Tahun"], correct: 2 },
+            { q: "Kalender Hijriah didasarkan pada pergerakan benda langit apa?", a: ["Matahari", "Bulan", "Bintang", "Komet"], correct: 1 },
+            { q: "Apa nama benda langit yang ketika masuk atmosfer terbakar dan menghasilkan cahaya?", a: ["Meteor", "Meteoroid", "Komet", "Asteroid"], correct: 0 },
+            { q: "Planet terbesar di Tata Surya adalah...", a: ["Saturnus", "Uranus", "Neptunus", "Jupiter"], correct: 3 },
+            { q: "Planet dengan periode revolusi tercepat adalah...", a: ["Venus", "Bumi", "Merkurius", "Mars"], correct: 2 },
+            { q: "Planet terkecil di Tata Surya adalah...", a: ["Mars", "Merkurius", "Pluto", "Venus"], correct: 1 }
+        ];
+
+        const moneyTree = [
+            "Rp 500.000", "Rp 1.000.000", "Rp 2.000.000", "Rp 5.000.000", "Rp 10.000.000", 
+            "Rp 20.000.000", "Rp 40.000.000", "Rp 80.000.000", "Rp 160.000.000", "Rp 320.000.000", 
+            "Rp 640.000.000", "Rp 1.250.000.000", "Rp 2.500.000.000", "Rp 5.000.000.000", "RP 10.000.000.000"
+        ];
+
+        /* --- GAME LOGIC --- */
+        let currentLevel = 0;
+        let lifelines = { '5050': true, 'audience': true, 'phone': true };
+        let isAnswering = false;
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            // Update Nav Active State
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            if(id === 'home') document.getElementById('btn-home').classList.add('active');
+            if(id === 'materi') document.getElementById('btn-materi').classList.add('active');
+            if(id === 'game') document.getElementById('btn-game').classList.add('active');
+        }
+
+        function initLadder() {
+            const ladder = document.getElementById('money-ladder');
+            ladder.innerHTML = '';
+            moneyTree.forEach((amt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'level';
+                div.id = `level-${idx}`;
+                if (idx === 4 || idx === 9 || idx === 14) div.classList.add('safe');
+                div.innerHTML = `<span>${idx + 1}</span> <span>${amt}</span>`;
+                ladder.appendChild(div);
+            });
+        }
+
+        function startGame() {
+            initAudio(); 
+            currentLevel = 0;
+            lifelines = { '5050': true, 'audience': true, 'phone': true };
+            
+            // Reset Lifeline Buttons
+            document.getElementById('btn-5050').disabled = false;
+            document.getElementById('btn-audience').disabled = false;
+            document.getElementById('btn-phone').disabled = false;
+            
+            initLadder();
+            showSection('game');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswering = false;
+            const q = questions[currentLevel];
+            document.getElementById('question-text').innerText = `${currentLevel + 1}. ${q.q}`;
+            
+            // Update Ladder UI (Desktop)
+            document.querySelectorAll('.level').forEach(l => l.classList.remove('active'));
+            document.getElementById(`level-${currentLevel}`).classList.add('active');
+
+            // Update Mobile UI (Level & Prize)
+            document.getElementById('mobile-level').innerText = currentLevel + 1;
+            document.getElementById('mobile-money').innerText = moneyTree[currentLevel];
+
+            // Reset Answer Buttons
+            const grid = document.getElementById('answers-container');
+            grid.innerHTML = '';
+            q.a.forEach((ans, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerText = ans;
+                btn.id = `ans-${idx}`;
+                btn.onclick = () => selectAnswer(idx, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(index, btn) {
+            if (isAnswering) return;
+            isAnswering = true;
+            btn.classList.add('selected');
+            SFX.suspense(); 
+
+            setTimeout(() => {
+                const correctIndex = questions[currentLevel].correct;
+                
+                if (index === correctIndex) {
+                    btn.classList.remove('selected');
+                    btn.classList.add('correct');
+                    SFX.correct(); 
+                    if (currentLevel < 14) {
+                        setTimeout(() => { currentLevel++; loadQuestion(); }, 2000);
+                    } else {
+                        setTimeout(() => gameWin(), 2000);
+                    }
+                } else {
+                    btn.classList.remove('selected');
+                    btn.classList.add('wrong');
+                    document.getElementById(`ans-${correctIndex}`).classList.add('correct');
+                    SFX.wrong(); 
+                    setTimeout(() => gameOver(), 2000);
+                }
+            }, 2500); 
+        }
+
+        function useLifeline(type) {
+            if (!lifelines[type]) return;
+            initAudio(); SFX.click(); 
+
+            const correctIndex = questions[currentLevel].correct;
+
+            if (type === '5050') {
+                const wrongIndices = [0,1,2,3].filter(i => i !== correctIndex);
+                wrongIndices.sort(() => Math.random() - 0.5);
+                wrongIndices.slice(0, 2).forEach(idx => {
+                    document.getElementById(`ans-${idx}`).classList.add('hidden');
+                });
+                lifelines['5050'] = false;
+                document.getElementById('btn-5050').disabled = true;
+            } else if (type === 'audience') {
+                const percentages = [0,0,0,0];
+                percentages[correctIndex] = Math.floor(Math.random() * 30) + 50;
+                let remaining = 100 - percentages[correctIndex];
+                for(let i=0; i<4; i++) {
+                    if(i !== correctIndex && remaining > 0) {
+                        let part = Math.floor(Math.random() * remaining);
+                        percentages[i] = part;
+                        remaining -= part;
+                    }
+                }
+                alert(`Hasil Suara Penonton:\nA: ${percentages[0]}%\nB: ${percentages[1]}%\nC: ${percentages[2]}%\nD: ${percentages[3]}%`);
+                lifelines['audience'] = false;
+                document.getElementById('btn-audience').disabled = true;
+            } else if (type === 'phone') {
+                const labels = ['A', 'B', 'C', 'D'];
+                let suggest = correctIndex;
+                if (Math.random() > 0.85) suggest = [0,1,2,3].find(i => i !== correctIndex);
+                alert(`Teman: "Saya cukup yakin jawabannya adalah ${labels[suggest]}..."`);
+                lifelines['phone'] = false;
+                document.getElementById('btn-phone').disabled = true;
+            }
+        }
+
+        function gameWin() {
+            showSection('result');
+            document.getElementById('result-title').innerText = "SELAMAT! JUTAWAN!";
+            document.getElementById('result-message').innerText = "Kamu menjawab semua soal IPAS dengan benar.";
+            document.getElementById('final-score').innerText = moneyTree[14];
+            SFX.correct();
+        }
+
+        function gameOver() {
+            showSection('result');
+            document.getElementById('result-title').innerText = "PERMAINAN BERAKHIR";
+            
+            // Safe Haven Logic
+            // Level 0-4: Loss (Rp 0)
+            // Level 5-9: Safe Haven 1 (Rp 10.000.000)
+            // Level 10-14: Safe Haven 2 (Rp 320.000.000)
+            let reward = "Rp 0";
+            let message = "Sayang sekali...";
+
+            if (currentLevel >= 10) {
+                reward = moneyTree[9]; // Level 10 prize
+                message = "Luar biasa! Kamu mencapai level ke-2.";
+            } else if (currentLevel >= 5) {
+                reward = moneyTree[4]; // Level 5 prize
+                message = "Kamu mencapai level ke-1.";
+            }
+
+            document.getElementById('result-message').innerText = `${message}\nKamu berhenti di level ${currentLevel + 1}. Hadiah Aman:`;
+            document.getElementById('final-score').innerText = reward;
+        }
+
+        initLadder();
+    </script>
+</body>
+</html>
